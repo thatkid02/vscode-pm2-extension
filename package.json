@@ -1,0 +1,694 @@
+{
+  "name": "pm2-manager",
+  "displayName": "PM2 Manager",
+  "description": "Manage and monitor PM2 processes directly from VS Code",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.102.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./main.js",
+  "l10n": "./l10n",
+  "contributes": {
+    "configuration": {
+      "title": "PM2 Manager",
+      "properties": {
+        "pm2.refreshInterval": {
+          "type": "number",
+          "default": 5000,
+          "description": "How often to refresh process list (in milliseconds)",
+          "minimum": 1000
+        },
+        "pm2.showMemoryInMB": {
+          "type": "boolean",
+          "default": true,
+          "description": "Display memory usage in MB instead of bytes"
+        },
+        "pm2.autoRefresh": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically refresh process list"
+        },
+        "pm2.groupBy": {
+          "type": "string",
+          "enum": [
+            "none",
+            "status",
+            "name"
+          ],
+          "default": "none",
+          "description": "Group processes by specified criteria"
+        },
+        "pm2.sortBy": {
+          "type": "string",
+          "enum": [
+            "name",
+            "id",
+            "status",
+            "cpu",
+            "memory"
+          ],
+          "default": "name",
+          "description": "Sort processes by specified criteria"
+        },
+        "pm2.showAdvancedCommands": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show advanced PM2 commands in context menus"
+        }
+      }
+    },
+    "chatParticipants": [
+      {
+        "id": "pm2-manager.pm2",
+        "name": "pm2",
+        "fullName": "PM2 Manager",
+        "description": "Manage and monitor PM2 processes, configurations, and service groups",
+        "isSticky": true,
+        "disambiguation": [
+          {
+            "category": "pm2",
+            "description": "The user wants to manage PM2 processes, view process status, create service groups, or troubleshoot PM2 issues.",
+            "examples": [
+              "Show me all running PM2 processes",
+              "How do I create a service group?",
+              "Start all processes in my web-services group", 
+              "Why is my Node.js process using high CPU?",
+              "Create an ecosystem config for my app",
+              "Stop all PM2 processes",
+              "View logs for my API process"
+            ]
+          }
+        ]
+      }
+    ],
+    "chatParticipantSubCommands": [
+      {
+        "participantId": "pm2-manager.pm2",
+        "command": "status",
+        "description": "Show current PM2 process status and overview"
+      },
+      {
+        "participantId": "pm2-manager.pm2",
+        "command": "help", 
+        "description": "Show available PM2 commands and interactive help"
+      },
+      {
+        "participantId": "pm2-manager.pm2",
+        "command": "config",
+        "description": "Show PM2 configuration information and examples"
+      },
+      {
+        "participantId": "pm2-manager.pm2",
+        "command": "groups",
+        "description": "Show and manage PM2 service groups"
+      },
+      {
+        "participantId": "pm2-manager.pm2",
+        "command": "troubleshoot",
+        "description": "Get help troubleshooting PM2 issues and performance problems"
+      },
+      {
+        "participantId": "pm2-manager.pm2",
+        "command": "monitor",
+        "description": "View process monitoring and performance analytics"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "pm2Manager",
+          "title": "PM2 Manager",
+          "icon": "media/pm2.svg"
+        }
+      ]
+    },
+    "views": {
+      "pm2Manager": [
+        {
+          "id": "pm2.processes",
+          "name": "Processes",
+          "when": "pm2:enabled",
+          "icon": "$(server-process)",
+          "contextualTitle": "PM2 Processes"
+        },
+        {
+          "id": "pm2.serviceGroups",
+          "name": "Service Groups",
+          "when": "pm2:enabled",
+          "icon": "$(folder)",
+          "contextualTitle": "PM2 Service Groups"
+        },
+        {
+          "id": "pm2.configs",
+          "name": "Configurations",
+          "when": "pm2:enabled",
+          "icon": "$(settings-gear)",
+          "contextualTitle": "PM2 Configurations"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "pm2.refreshProcesses",
+        "title": "Refresh Processes",
+        "category": "PM2",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "pm2.addProcess",
+        "title": "Add Process",
+        "category": "PM2", 
+        "icon": "$(add)"
+      },
+      {
+        "command": "pm2.stopAll",
+        "title": "Stop All Processes",
+        "category": "PM2",
+        "icon": "$(stop-circle)"
+      },
+      {
+        "command": "pm2.restartAll",
+        "title": "Restart All Processes", 
+        "category": "PM2",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "pm2.deleteAll",
+        "title": "Delete All Processes",
+        "category": "PM2",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "pm2.processes.groupBy",
+        "title": "Group By",
+        "category": "PM2",
+        "icon": "$(group-by-ref-type)"
+      },
+      {
+        "command": "pm2.processes.sortBy", 
+        "title": "Sort By",
+        "category": "PM2",
+        "icon": "$(sort-precedence)"
+      },
+      {
+        "command": "pm2.startProcess",
+        "title": "Start",
+        "category": "PM2",
+        "icon": "$(play)"
+      },
+      {
+        "command": "pm2.stopProcess",
+        "title": "Stop",
+        "category": "PM2", 
+        "icon": "$(stop)"
+      },
+      {
+        "command": "pm2.restartProcess",
+        "title": "Restart",
+        "category": "PM2",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "pm2.deleteProcess",
+        "title": "Delete",
+        "category": "PM2",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "pm2.duplicateProcess",
+        "title": "Duplicate",
+        "category": "PM2",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "pm2.viewLogs",
+        "title": "View Logs",
+        "category": "PM2",
+        "icon": "$(output)"
+      },
+      {
+        "command": "pm2.openTerminal",
+        "title": "Open Terminal",
+        "category": "PM2",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "pm2.inspect",
+        "title": "Inspect Process",
+        "category": "PM2",
+        "icon": "$(search)"
+      },
+      {
+        "command": "pm2.startFromConfig",
+        "title": "Start from Config",
+        "category": "PM2",
+        "icon": "$(play)"
+      },
+      {
+        "command": "pm2.createServiceGroup",
+        "title": "Create Service Group",
+        "category": "PM2",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "pm2.renameServiceGroup",
+        "title": "Rename Group",
+        "category": "PM2",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "pm2.deleteServiceGroup",
+        "title": "Delete Group",
+        "category": "PM2",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "pm2.startServiceGroup",
+        "title": "Start Group",
+        "category": "PM2",
+        "icon": "$(play)"
+      },
+      {
+        "command": "pm2.stopServiceGroup",
+        "title": "Stop Group",
+        "category": "PM2",
+        "icon": "$(stop-circle)"
+      },
+      {
+        "command": "pm2.restartServiceGroup",
+        "title": "Restart Group",
+        "category": "PM2",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "pm2.addToServiceGroup",
+        "title": "Add to Group",
+        "category": "PM2",
+        "icon": "$(add)"
+      },
+      {
+        "command": "pm2.removeFromServiceGroup",
+        "title": "Remove from Group",
+        "category": "PM2",
+        "icon": "$(remove)"
+      },
+      {
+        "command": "pm2.viewGroupLogs",
+        "title": "View Group Logs",
+        "category": "PM2",
+        "icon": "$(output)"
+      },
+      {
+        "command": "pm2.clearLogs",
+        "title": "Clear Logs",
+        "category": "PM2",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "pm2.search",
+        "title": "Search Processes",
+        "category": "PM2",
+        "icon": "$(search)"
+      },
+      {
+        "command": "pm2.clearSearch",
+        "title": "Clear Search",
+        "category": "PM2",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "pm2.configureExplorer",
+        "title": "Configure Explorer",
+        "category": "PM2",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "pm2.help",
+        "title": "Help",
+        "category": "PM2",
+        "icon": "$(question)"
+      },
+      {
+        "command": "pm2.openConfigFile",
+        "title": "Open Config File",
+        "category": "PM2",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "pm2.quickHelp",
+        "title": "Quick Help",
+        "category": "PM2",
+        "icon": "$(lightbulb)"
+      },
+      {
+        "command": "pm2.diagnoseChatAvailability",
+        "title": "Diagnose Chat Issues",
+        "category": "PM2",
+        "icon": "$(pulse)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "pm2.refreshProcesses",
+          "when": "view == pm2.processes",
+          "group": "navigation@1"
+        },
+        {
+          "command": "pm2.addProcess",
+          "when": "view == pm2.processes",
+          "group": "navigation@2"
+        },
+        {
+          "command": "pm2.processes.groupBy",
+          "when": "view == pm2.processes",
+          "group": "1_configure@1"
+        },
+        {
+          "command": "pm2.processes.sortBy",
+          "when": "view == pm2.processes",
+          "group": "1_configure@2"
+        },
+        {
+          "command": "pm2.stopAll",
+          "when": "view == pm2.processes",
+          "group": "2_bulk@1"
+        },
+        {
+          "command": "pm2.restartAll",
+          "when": "view == pm2.processes",
+          "group": "2_bulk@2"
+        },
+        {
+          "command": "pm2.deleteAll",
+          "when": "view == pm2.processes",
+          "group": "2_bulk@3"
+        },
+        {
+          "command": "pm2.search",
+          "when": "view == pm2.processes",
+          "group": "3_search@1"
+        },
+        {
+          "command": "pm2.clearSearch",
+          "when": "view == pm2.processes",
+          "group": "3_search@2"
+        },
+        {
+          "command": "pm2.configureExplorer",
+          "when": "view == pm2.processes",
+          "group": "4_config@1"
+        },
+        {
+          "command": "pm2.help",
+          "when": "view == pm2.processes",
+          "group": "4_config@2"
+        },
+        {
+          "command": "pm2.quickHelp",
+          "when": "view == pm2.processes",
+          "group": "5_chat@1"
+        },
+        {
+          "command": "pm2.refreshProcesses",
+          "when": "view == pm2.configs",
+          "group": "navigation@1"
+        },
+        {
+          "command": "pm2.refreshProcesses",
+          "when": "view == pm2.serviceGroups",
+          "group": "navigation@1"
+        },
+        {
+          "command": "pm2.createServiceGroup",
+          "when": "view == pm2.serviceGroups",
+          "group": "navigation@2"
+        },
+        {
+          "command": "pm2.clearLogs",
+          "when": "view == pm2.logs",
+          "group": "navigation@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "pm2.startProcess",
+          "when": "view == pm2.processes && viewItem =~ /pm2Process.*:stopped/",
+          "group": "inline@1"
+        },
+        {
+          "command": "pm2.stopProcess",
+          "when": "view == pm2.processes && viewItem =~ /pm2Process.*:running/",
+          "group": "inline@1"
+        },
+        {
+          "command": "pm2.restartProcess",
+          "when": "view == pm2.processes && viewItem =~ /pm2Process/",
+          "group": "1_manage@1"
+        },
+        {
+          "command": "pm2.deleteProcess",
+          "when": "view == pm2.processes && viewItem =~ /pm2Process/",
+          "group": "1_manage@2"
+        },
+        {
+          "command": "pm2.duplicateProcess",
+          "when": "view == pm2.processes && viewItem =~ /pm2Process/",
+          "group": "1_manage@3"
+        },
+        {
+          "command": "pm2.viewLogs",
+          "when": "view == pm2.processes && viewItem =~ /pm2Process/",
+          "group": "2_logs@1"
+        },
+        {
+          "command": "pm2.openTerminal",
+          "when": "view == pm2.processes && viewItem =~ /pm2Process/",
+          "group": "2_logs@2"
+        },
+        {
+          "command": "pm2.inspect",
+          "when": "view == pm2.processes && viewItem =~ /pm2Process/",
+          "group": "3_inspect@1"
+        },
+        {
+          "command": "pm2.addToServiceGroup",
+          "when": "view == pm2.processes && viewItem =~ /pm2Process/",
+          "group": "4_groups@1"
+        },
+        {
+          "command": "pm2.removeFromServiceGroup",
+          "when": "view == pm2.processes && viewItem =~ /pm2Process/",
+          "group": "4_groups@2"
+        },
+        {
+          "command": "pm2.startFromConfig",
+          "when": "view == pm2.configs && viewItem =~ /pm2Config/",
+          "group": "inline@1"
+        },
+        {
+          "command": "pm2.openConfigFile",
+          "when": "view == pm2.configs && viewItem =~ /pm2Config/",
+          "group": "inline@2"
+        },
+        {
+          "command": "pm2.startServiceGroup",
+          "when": "view == pm2.serviceGroups && viewItem =~ /pm2ServiceGroup.*:stopped/",
+          "group": "inline@1"
+        },
+        {
+          "command": "pm2.stopServiceGroup",
+          "when": "view == pm2.serviceGroups && viewItem =~ /pm2ServiceGroup.*:running/",
+          "group": "inline@2"
+        },
+        {
+          "command": "pm2.restartServiceGroup",
+          "when": "view == pm2.serviceGroups && viewItem =~ /pm2ServiceGroup/",
+          "group": "1_manage@1"
+        },
+        {
+          "command": "pm2.deleteServiceGroup",
+          "when": "view == pm2.serviceGroups && viewItem =~ /pm2ServiceGroup/",
+          "group": "1_manage@2"
+        },
+        {
+          "command": "pm2.renameServiceGroup",
+          "when": "view == pm2.serviceGroups && viewItem =~ /pm2ServiceGroup/",
+          "group": "1_manage@3"
+        },
+        {
+          "command": "pm2.viewGroupLogs",
+          "when": "view == pm2.serviceGroups && viewItem =~ /pm2ServiceGroup/",
+          "group": "2_logs@1"
+        },
+        {
+          "command": "pm2.addToServiceGroup",
+          "when": "view == pm2.serviceGroups && viewItem =~ /pm2ServiceGroup/",
+          "group": "3_modify@1"
+        },
+        {
+          "command": "pm2.removeFromServiceGroup",
+          "when": "view == pm2.serviceGroups && viewItem =~ /pm2ServiceGroup/",
+          "group": "3_modify@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "pm2.startProcess",
+          "when": "false"
+        },
+        {
+          "command": "pm2.stopProcess",
+          "when": "false"
+        },
+        {
+          "command": "pm2.restartProcess",
+          "when": "false"
+        },
+        {
+          "command": "pm2.deleteProcess",
+          "when": "false"
+        },
+        {
+          "command": "pm2.duplicateProcess",
+          "when": "false"
+        },
+        {
+          "command": "pm2.inspect",
+          "when": "false"
+        },
+        {
+          "command": "pm2.addToServiceGroup",
+          "when": "false"
+        },
+        {
+          "command": "pm2.removeFromServiceGroup",
+          "when": "false"
+        },
+        {
+          "command": "pm2.startFromConfig",
+          "when": "false"
+        },
+        {
+          "command": "pm2.startServiceGroup",
+          "when": "false"
+        },
+        {
+          "command": "pm2.stopServiceGroup",
+          "when": "false"
+        },
+        {
+          "command": "pm2.restartServiceGroup",
+          "when": "false"
+        },
+        {
+          "command": "pm2.deleteServiceGroup",
+          "when": "false"
+        },
+        {
+          "command": "pm2.renameServiceGroup",
+          "when": "false"
+        },
+        {
+          "command": "pm2.viewGroupLogs",
+          "when": "false"
+        },
+        {
+          "command": "pm2.processes.groupBy",
+          "when": "false"
+        },
+        {
+          "command": "pm2.processes.sortBy",
+          "when": "false"
+        },
+        {
+          "command": "pm2.openConfigFile",
+          "when": "false"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "pm2.refreshProcesses",
+        "key": "ctrl+shift+r",
+        "mac": "cmd+shift+r",
+        "when": "view == pm2.processes && focusedView == pm2.processes"
+      },
+      {
+        "command": "pm2.stopAll",
+        "key": "ctrl+shift+s",
+        "mac": "cmd+shift+s",
+        "when": "view == pm2.processes && focusedView == pm2.processes"
+      },
+      {
+        "command": "pm2.addProcess",
+        "key": "ctrl+shift+n",
+        "mac": "cmd+shift+n",
+        "when": "view == pm2.processes && focusedView == pm2.processes"
+      }
+    ],
+    "icons": {
+      "pm2-running": {
+        "description": "PM2 process running",
+        "default": {
+          "fontPath": "./media/codicons.ttf",
+          "fontCharacter": "\\eabc"
+        }
+      },
+      "pm2-stopped": {
+        "description": "PM2 process stopped",
+        "default": {
+          "fontPath": "./media/codicons.ttf", 
+          "fontCharacter": "\\eabd"
+        }
+      },
+      "pm2-error": {
+        "description": "PM2 process error",
+        "default": {
+          "fontPath": "./media/codicons.ttf",
+          "fontCharacter": "\\eabe"
+        }
+      }
+    }
+  },
+  "extensionDependencies": [
+    "github.copilot-chat"
+  ],
+  "scripts": {
+    "vscode:prepublish": "pnpm run package",
+    "compile": "webpack",
+    "watch": "webpack --watch",
+    "package": "webpack --mode production --devtool hidden-source-map",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "pnpm run compile-tests && pnpm run compile && pnpm run lint",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "~20.19.9",
+    "@types/sinon": "^17.0.3",
+    "@types/vscode": "^1.102.0",
+    "@typescript-eslint/eslint-plugin": "^8.38.0",
+    "@typescript-eslint/parser": "^8.38.0",
+    "@vscode/test-cli": "^0.0.11",
+    "@vscode/test-electron": "^2.5.2",
+    "eslint": "^9.32.0",
+    "sinon": "^19.0.2",
+    "ts-loader": "^9.5.2",
+    "typescript": "^5.8.3",
+    "webpack": "^5.100.2",
+    "webpack-cli": "^6.0.1"
+  },
+  "dependencies": {
+    "fs-extra": "^11.3.0"
+  }
+}

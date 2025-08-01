@@ -1,0 +1,14 @@
+{
+  "pm2.refreshProcesses": "Refresh Processes",
+  "pm2.addProcess": "Add Process",
+  "pm2.stopAll": "Stop All Processes",
+  "pm2.restartAll": "Restart All Processes",
+  "pm2.deleteAll": "Delete All Processes",
+  "pm2.processManager": "PM2 Process Manager",
+  "pm2.noProcesses": "No PM2 processes running",
+  "pm2.error.commandFailed": "PM2 command failed: {0}",
+  "pm2.success.processStarted": "Started {0}",
+  "pm2.success.processStopped": "Stopped {0}",
+  "pm2.success.processRestarted": "Restarted {0}",
+  "pm2.success.processDeleted": "Deleted {0}"
+}
