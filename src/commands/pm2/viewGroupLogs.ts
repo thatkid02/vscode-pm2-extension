@@ -5,6 +5,7 @@
 
 import * as vscode from 'vscode';
 import { PM2ServiceGroupItem } from '../../tree/pm2/PM2ServiceGroupItem';
+import { quoteShellArg } from '../../utils/pm2Utils';
 
 export async function viewGroupLogs(item: PM2ServiceGroupItem): Promise<void> {
   try {
@@ -36,14 +37,14 @@ export async function viewGroupLogs(item: PM2ServiceGroupItem): Promise<void> {
     if (choice.label === 'Combined Logs') {
       // Create single terminal with combined logs
       const terminal = vscode.window.createTerminal(`PM2 Group Logs - ${item.group.name}`);
-      const serviceNames = item.group.services.join(' ');
+      const serviceNames = item.group.services.map(quoteShellArg).join(' ');
       terminal.sendText(`pm2 logs ${serviceNames} --lines 50`);
       terminal.show();
     } else {
       // Create individual terminals for each service
       for (const serviceName of item.group.services) {
         const terminal = vscode.window.createTerminal(`PM2 Logs - ${serviceName}`);
-        terminal.sendText(`pm2 logs ${serviceName} --lines 50`);
+        terminal.sendText(`pm2 logs ${quoteShellArg(serviceName)} --lines 50`);
         if (item.group.services.indexOf(serviceName) === 0) {
           terminal.show(); // Show only the first terminal
         }

@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { execPM2Command } from '../../utils/pm2Utils';
+import { execPM2Command, quoteShellArg } from '../../utils/pm2Utils';
 import { refreshAllProviders } from '../../utils/refreshProviders';
 
 /**
@@ -8,7 +8,7 @@ import { refreshAllProviders } from '../../utils/refreshProviders';
 
 export async function restartProcessByName(processName: string): Promise<void> {
     try {
-        await execPM2Command(`restart ${processName}`);
+        await execPM2Command(['restart', processName]);
         vscode.window.showInformationMessage(`Restarted ${processName}`);
         await refreshAllProviders();
     } catch (error) {
@@ -18,7 +18,7 @@ export async function restartProcessByName(processName: string): Promise<void> {
 
 export async function stopProcessByName(processName: string): Promise<void> {
     try {
-        await execPM2Command(`stop ${processName}`);
+        await execPM2Command(['stop', processName]);
         vscode.window.showInformationMessage(`Stopped ${processName}`);
         await refreshAllProviders();
     } catch (error) {
@@ -28,12 +28,12 @@ export async function stopProcessByName(processName: string): Promise<void> {
 
 export async function viewLogsByName(processName: string): Promise<void> {
     const terminal = vscode.window.createTerminal(`PM2 Logs - ${processName}`);
-    terminal.sendText(`pm2 logs ${processName} --lines 100`);
+    terminal.sendText(`pm2 logs ${quoteShellArg(processName)} --lines 100`);
     terminal.show();
 }
 
 export async function describeProcessByName(processName: string): Promise<void> {
     const terminal = vscode.window.createTerminal(`PM2 Describe - ${processName}`);
-    terminal.sendText(`pm2 describe ${processName}`);
+    terminal.sendText(`pm2 describe ${quoteShellArg(processName)}`);
     terminal.show();
 }

@@ -41,14 +41,14 @@ export async function deleteAllInServices(): Promise<void> {
           if ((child as any).process) {
             // Individual process
             const process = (child as any).process;
-            await execPM2Command(`delete ${process.pm_id}`);
+            await execPM2Command(['delete', process.pm_id]);
             deletedCount++;
           } else if ((child as any).group) {
             // Service group - delete all services in the group
             const group = (child as any).group;
             for (const serviceName of group.services) {
               try {
-                await execPM2Command(`delete ${serviceName}`);
+                await execPM2Command(['delete', serviceName]);
                 deletedCount++;
               } catch (error) {
                 console.error(`Failed to delete service ${serviceName}:`, error);

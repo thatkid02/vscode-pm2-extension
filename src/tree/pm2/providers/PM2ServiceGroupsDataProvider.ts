@@ -8,7 +8,7 @@ import { PM2ServiceGroup } from '../PM2ServiceGroup';
 import { PM2ServiceGroupItem } from '../PM2ServiceGroupItem';
 import { PM2ProcessItem } from '../PM2ProcessItem';
 import { PM2Process } from '../PM2Types';
-import * as cp from 'child_process';
+import { execPM2Command } from '../../../utils/pm2Utils';
 
 export class PM2ServiceGroupsDataProvider implements vscode.TreeDataProvider<PM2ServiceGroupItem | PM2ProcessItem> {
     private _onDidChangeTreeData: vscode.EventEmitter<PM2ServiceGroupItem | PM2ProcessItem | undefined | null | void> = new vscode.EventEmitter<PM2ServiceGroupItem | PM2ProcessItem | undefined | null | void>();
@@ -58,31 +58,18 @@ export class PM2ServiceGroupsDataProvider implements vscode.TreeDataProvider<PM2
         }
     }
 
-    private getPM2Processes(): Promise<PM2Process[]> {
-        return new Promise((resolve, reject) => {
-            cp.exec('pm2 jlist', (error, stdout, stderr) => {
-                if (error) {
-                    reject(error);
-                    return;
-                }
-
-                try {
-                    const data = JSON.parse(stdout);
-                    const processes: PM2Process[] = data.map((item: any) => ({
-                        pm_id: item.pm_id,
-                        name: item.name,
-                        status: item.pm2_env.status,
-                        pid: item.pid,
-                        cpu: item.monit.cpu,
-                        memory: item.monit.memory,
-                        uptime: item.pm2_env.pm_uptime,
-                        restarts: item.pm2_env.restart_time
-                    }));
-                    resolve(processes);
-                } catch (parseError) {
-                    reject(parseError);
-                }
-            });
-        });
+    private async getPM2Processes(): Promise<PM2Process[]> {
+        const stdout = await execPM2Command(['jlist']);
+        const data = JSON.parse(stdout);
+        return data.map((item: any) => ({
+            pm_id: item.pm_id,
+            name: item.name,
+            status: item.pm2_env.status,
+            pid: item.pid,
+            cpu: item.monit.cpu,
+            memory: item.monit.memory,
+            uptime: item.pm2_env.pm_uptime,
+            restarts: item.pm2_env.restart_time
+        }));
     }
 }

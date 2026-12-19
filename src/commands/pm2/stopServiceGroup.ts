@@ -17,7 +17,7 @@ export async function stopServiceGroup(item: PM2ServiceGroupItem): Promise<void>
   if (confirm === 'Stop Group') {
     try {
       const promises = item.group.services.map(serviceName => 
-        execPM2Command(`stop ${serviceName}`).catch(error => {
+        execPM2Command(['stop', serviceName]).catch(error => {
           vscode.window.showWarningMessage(`Failed to stop ${serviceName}: ${error}`);
         })
       );

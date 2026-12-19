@@ -1,9 +1,6 @@
 import * as vscode from 'vscode';
 import { PM2ContextProvider } from '../../context/ToolContext';
-import { exec } from 'child_process';
-import { promisify } from 'util';
-
-const execAsync = promisify(exec);
+import { execPM2Command } from '../../utils/pm2Utils';
 
 const BASE_PROMPT = `You are a PM2 service diagnostic assistant. Your primary role is to analyze PM2 logs and help troubleshoot why services are not working properly.
 
@@ -24,12 +21,10 @@ interface PM2ChatResult {
 
 async function getProcessLogs(processName?: string, lines: number = 50): Promise<string> {
     try {
-        const command = processName 
-            ? `pm2 logs ${processName} --lines ${lines} --nostream`
-            : `pm2 logs --lines ${lines} --nostream`;
-        
-        const { stdout } = await execAsync(command);
-        return stdout;
+        const args = processName
+            ? ['logs', processName, '--lines', String(lines), '--nostream']
+            : ['logs', '--lines', String(lines), '--nostream'];
+        return await execPM2Command(args);
     } catch (error) {
         return `Error getting logs: ${error}`;
     }
@@ -37,8 +32,7 @@ async function getProcessLogs(processName?: string, lines: number = 50): Promise
 
 async function getProcessStatus(): Promise<string> {
     try {
-        const { stdout } = await execAsync('pm2 list');
-        return stdout;
+        return await execPM2Command(['list']);
     } catch (error) {
         return `Error getting process status: ${error}`;
     }
@@ -46,12 +40,10 @@ async function getProcessStatus(): Promise<string> {
 
 async function getErrorLogs(processName?: string): Promise<string> {
     try {
-        const command = processName 
-            ? `pm2 logs ${processName} --err --lines 30 --nostream`
-            : `pm2 logs --err --lines 30 --nostream`;
-        
-        const { stdout } = await execAsync(command);
-        return stdout;
+        const args = processName
+            ? ['logs', processName, '--err', '--lines', '30', '--nostream']
+            : ['logs', '--err', '--lines', '30', '--nostream'];
+        return await execPM2Command(args);
     } catch (error) {
         return `Error getting error logs: ${error}`;
     }

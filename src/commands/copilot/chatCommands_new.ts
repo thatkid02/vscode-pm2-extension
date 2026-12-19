@@ -1,8 +1,5 @@
 import * as vscode from 'vscode';
-import { exec } from 'child_process';
-import { promisify } from 'util';
-
-const execAsync = promisify(exec);
+import { execPM2Command } from '../../utils/pm2Utils';
 
 /**
  * Simple PM2 quick help that shows basic commands and current status
@@ -10,7 +7,7 @@ const execAsync = promisify(exec);
 export async function quickPM2Help(): Promise<void> {
     try {
         // Get current PM2 status
-        const { stdout: status } = await execAsync('pm2 list');
+        const status = await execPM2Command(['list']);
         
         // Show basic help with current status
         const helpContent = `
@@ -53,8 +50,8 @@ ${status}
  */
 export async function diagnoseChatAvailability(): Promise<void> {
     try {
-        const { stdout } = await execAsync('pm2 --version');
-        vscode.window.showInformationMessage(`PM2 is available (version: ${stdout.trim()})`);
+        const version = await execPM2Command(['--version']);
+        vscode.window.showInformationMessage(`PM2 is available (version: ${version.trim()})`);
     } catch (error) {
         vscode.window.showErrorMessage(`PM2 is not available: ${error}`);
     }

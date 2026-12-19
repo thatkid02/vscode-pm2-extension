@@ -15,7 +15,7 @@ export async function stopAll(): Promise<void> {
   
   if (confirm === 'Stop All') {
     try {
-      await execPM2Command('stop all');
+      await execPM2Command(['stop', 'all']);
       vscode.window.showInformationMessage('Stopped all PM2 processes');
       await refreshAllProviders();
     } catch (error) {

@@ -21,7 +21,7 @@ export async function addProcess(): Promise<void> {
 
     if (name) {
       try {
-        await execPM2Command(`start ${script} --name ${name}`);
+        await execPM2Command(['start', script, '--name', name]);
         vscode.window.showInformationMessage(`Started ${name}`);
         await refreshAllProviders();
       } catch (error) {

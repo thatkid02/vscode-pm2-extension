@@ -15,7 +15,7 @@ export async function deleteAll(): Promise<void> {
 
   if (confirm === 'Delete All') {
     try {
-      await execPM2Command('delete all');
+      await execPM2Command(['delete', 'all']);
       vscode.window.showInformationMessage('Deleted all PM2 processes');
       await refreshAllProviders();
     } catch (error) {

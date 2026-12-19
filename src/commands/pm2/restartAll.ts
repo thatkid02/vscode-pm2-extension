@@ -15,7 +15,7 @@ export async function restartAll(): Promise<void> {
 
   if (confirm === 'Restart All') {
     try {
-      await execPM2Command('restart all');
+      await execPM2Command(['restart', 'all']);
       vscode.window.showInformationMessage('Restarted all PM2 processes');
       await refreshAllProviders();
     } catch (error) {

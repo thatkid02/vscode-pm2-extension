@@ -41,7 +41,7 @@ export async function stopAllInServices(): Promise<void> {
             // Individual process
             const process = (child as any).process;
             if (process.status === 'online') {
-              await execPM2Command(`stop ${process.pm_id}`);
+              await execPM2Command(['stop', process.pm_id]);
               stoppedCount++;
             }
           } else if ((child as any).group) {
@@ -49,7 +49,7 @@ export async function stopAllInServices(): Promise<void> {
             const group = (child as any).group;
             for (const serviceName of group.services) {
               try {
-                await execPM2Command(`stop ${serviceName}`);
+                await execPM2Command(['stop', serviceName]);
                 stoppedCount++;
               } catch (error) {
                 console.error(`Failed to stop service ${serviceName}:`, error);

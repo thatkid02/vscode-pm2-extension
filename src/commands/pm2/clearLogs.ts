@@ -14,7 +14,7 @@ export async function clearLogs(): Promise<void> {
 
   if (confirm === 'Clear Logs') {
     try {
-      await execPM2Command('flush');
+      await execPM2Command(['flush']);
       vscode.window.showInformationMessage('Cleared all PM2 logs');
     } catch (error) {
       vscode.window.showErrorMessage(`Failed to clear logs: ${error}`);
