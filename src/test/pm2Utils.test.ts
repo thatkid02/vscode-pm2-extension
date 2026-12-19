@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import * as sinon from 'sinon';
-import { execPM2Command } from '../utils/pm2Utils';
+import { execPM2Command, quoteShellArg } from '../utils/pm2Utils';
 
 suite('PM2 Utils Tests', () => {
   let sandbox: sinon.SinonSandbox;
@@ -18,7 +18,7 @@ suite('PM2 Utils Tests', () => {
       // Test the function logic rather than mocking Node.js internals
       // We'll test with a command that's likely to exist or mock at a higher level
       const result = await execPM2Command('--version').catch(() => 'PM2 not installed');
-      
+
       // Either PM2 is installed and returns version, or it's not installed
       assert.ok(typeof result === 'string');
     });
@@ -34,10 +34,13 @@ suite('PM2 Utils Tests', () => {
       }
     });
 
-    test('should construct correct command string', () => {
-      // Test that our utility function is correctly formatting commands
-      // This is a unit test of the command construction logic
-      assert.ok(true); // Placeholder - the actual function uses child_process.exec internally
+    test('should quote shell arguments without allowing command substitution', () => {
+      assert.strictEqual(quoteShellArg("my-app; echo injected"), "'my-app; echo injected'");
+      assert.strictEqual(quoteShellArg("it's-safe"), "'it'\\''s-safe'");
+    });
+
+    test('should reject empty command arrays', async () => {
+      await assert.rejects(() => execPM2Command([]), /cannot be empty/i);
     });
   });
-}); 
+});

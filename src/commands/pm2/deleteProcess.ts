@@ -16,7 +16,7 @@ export async function deleteProcess(item: PM2ProcessItem): Promise<void> {
   
   if (confirm === 'Delete') {
     try {
-      await execPM2Command(`delete ${item.process.pm_id}`);
+      await execPM2Command(['delete', item.process.pm_id]);
       vscode.window.showInformationMessage(`Deleted ${item.process.name}`);
       await refreshAllProviders();
     } catch (error) {

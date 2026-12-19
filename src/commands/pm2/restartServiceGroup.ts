@@ -11,7 +11,7 @@ import { ext } from '../../extensionVariables';
 export async function restartServiceGroup(item: PM2ServiceGroupItem): Promise<void> {
   try {
     const promises = item.group.services.map(serviceName => 
-      execPM2Command(`restart ${serviceName}`).catch(error => {
+      execPM2Command(['restart', serviceName]).catch(error => {
         vscode.window.showWarningMessage(`Failed to restart ${serviceName}: ${error}`);
       })
     );

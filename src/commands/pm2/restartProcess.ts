@@ -10,7 +10,7 @@ import { refreshAllProviders } from '../../utils/refreshProviders';
 
 export async function restartProcess(item: PM2ProcessItem): Promise<void> {
   try {
-    await execPM2Command(`restart ${item.process.pm_id}`);
+    await execPM2Command(['restart', item.process.pm_id]);
     vscode.window.showInformationMessage(`Restarted ${item.process.name}`);
     await refreshAllProviders();
   } catch (error) {

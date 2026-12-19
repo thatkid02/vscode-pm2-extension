@@ -11,7 +11,7 @@ import { ext } from '../../extensionVariables';
 export async function startServiceGroup(item: PM2ServiceGroupItem): Promise<void> {
   try {
     const promises = item.group.services.map(serviceName => 
-      execPM2Command(`start ${serviceName}`).catch(error => {
+      execPM2Command(['start', serviceName]).catch(error => {
         vscode.window.showWarningMessage(`Failed to start ${serviceName}: ${error}`);
       })
     );

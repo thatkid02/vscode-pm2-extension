@@ -41,7 +41,7 @@ export async function startAllInServices(): Promise<void> {
             // Individual process
             const process = (child as any).process;
             if (process.status !== 'online') {
-              await execPM2Command(`start ${process.pm_id}`);
+              await execPM2Command(['start', process.pm_id]);
               startedCount++;
             }
           } else if ((child as any).group) {
@@ -49,7 +49,7 @@ export async function startAllInServices(): Promise<void> {
             const group = (child as any).group;
             for (const serviceName of group.services) {
               try {
-                await execPM2Command(`start ${serviceName}`);
+                await execPM2Command(['start', serviceName]);
                 startedCount++;
               } catch (error) {
                 console.error(`Failed to start service ${serviceName}:`, error);

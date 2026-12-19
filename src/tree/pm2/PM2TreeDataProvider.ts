@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as vscode from 'vscode';
-import * as cp from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
+import { execPM2Command } from '../../utils/pm2Utils';
 import { PM2Process, PM2ConfigFile } from './PM2Types';
 import { PM2ProcessItem } from './PM2ProcessItem';
 import { PM2ConfigItem } from './PM2ConfigItem';
@@ -221,35 +221,29 @@ export class PM2TreeDataProvider implements vscode.TreeDataProvider<PM2Accordion
     }
   }
 
-  public getPM2Processes(): Promise<PM2Process[]> {
-    return new Promise((resolve, reject) => {
-      cp.exec('pm2 jlist', (error, stdout, stderr) => {
-        if (error) {
-          if (error.message.includes('command not found')) {
-            vscode.window.showErrorMessage('PM2 is not installed or not in PATH');
-          }
-          reject(error);
-          return;
-        }
-
-        try {
-          const data = JSON.parse(stdout);
-          const processes: PM2Process[] = data.map((item: any) => ({
-            pm_id: item.pm_id,
-            name: item.name,
-            status: item.pm2_env.status,
-            pid: item.pid,
-            cpu: item.monit.cpu,
-            memory: item.monit.memory,
-            uptime: item.pm2_env.pm_uptime,
-            restarts: item.pm2_env.restart_time
-          }));
-          resolve(processes);
-        } catch (parseError) {
-          reject(parseError);
-        }
-      });
-    });
+  public async getPM2Processes(): Promise<PM2Process[]> {
+    try {
+      const stdout = await execPM2Command(['jlist']);
+      const data = JSON.parse(stdout);
+      return data.map((item: any) => ({
+        pm_id: item.pm_id,
+        name: item.name,
+        status: item.pm2_env.status,
+        pid: item.pid,
+        cpu: item.monit.cpu,
+        memory: item.monit.memory,
+        uptime: item.pm2_env.pm_uptime,
+        restarts: item.pm2_env.restart_time
+      }));
+    } catch (error) {
+      if (error instanceof Error && (
+        error.message.includes('command not found') ||
+        error.message.includes('ENOENT')
+      )) {
+        vscode.window.showErrorMessage('PM2 is not installed or not in PATH');
+      }
+      throw error;
+    }
   }
 
   public async getPM2ConfigFiles(): Promise<PM2ConfigFile[]> {
@@ -386,24 +380,6 @@ export class PM2TreeDataProvider implements vscode.TreeDataProvider<PM2Accordion
         const appsMatch = content.match(/apps\s*:\s*\[\s*\{[^}]*name\s*:\s*['"`]([^'"`]+)['"`]/);
         if (appsMatch) {
           return appsMatch[1];
-        }
-        
-        // Try to evaluate as module.exports for JS files
-        if (ext === '.js') {
-          try {
-            // Simple evaluation for basic JS config files
-            const moduleExports = eval(content.replace(/module\.exports\s*=/, ''));
-            if (moduleExports) {
-              if (moduleExports.name) {
-                return moduleExports.name;
-              }
-              if (moduleExports.apps && moduleExports.apps[0] && moduleExports.apps[0].name) {
-                return moduleExports.apps[0].name;
-              }
-            }
-          } catch (evalError) {
-            // If eval fails, continue with regex parsing
-          }
         }
         
         return null;

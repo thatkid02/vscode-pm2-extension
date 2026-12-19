@@ -9,7 +9,7 @@ import { execPM2Command } from '../../utils/pm2Utils';
 
 export async function inspectProcess(item: PM2ProcessItem): Promise<void> {
   try {
-    const processInfo = await execPM2Command(`show ${item.process.pm_id}`);
+    const processInfo = await execPM2Command(['show', item.process.pm_id]);
     
     // Create a new document to show the process information
     const doc = await vscode.workspace.openTextDocument({

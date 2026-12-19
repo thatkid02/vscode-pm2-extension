@@ -11,17 +11,24 @@ import { ext } from '../../extensionVariables';
 
 export async function startFromConfig(item: PM2ConfigItem): Promise<void> {
   try {
-    let command = '';
-    
+    let args: string[];
+
     if (item.config.type === 'ecosystem') {
-      command = `start ${item.config.path}`;
+      args = ['start', item.config.path];
     } else if (item.config.type === 'package') {
-      command = `start ${item.config.path}`;
+      args = ['start', item.config.path];
     } else if (item.config.type === 'script') {
-      command = `start ${item.config.path} --name ${path.basename(item.config.path, path.extname(item.config.path))}`;
+      args = [
+        'start',
+        item.config.path,
+        '--name',
+        path.basename(item.config.path, path.extname(item.config.path)),
+      ];
+    } else {
+      throw new Error(`Unsupported config type: ${item.config.type}`);
     }
-    
-    await execPM2Command(command);
+
+    await execPM2Command(args);
     vscode.window.showInformationMessage(`Started ${item.config.name}`);
     ext.pm2Root.refresh();
   } catch (error) {

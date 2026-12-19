@@ -10,7 +10,7 @@ import { refreshAllProviders } from '../../utils/refreshProviders';
 
 export async function stopProcess(item: PM2ProcessItem): Promise<void> {
   try {
-    await execPM2Command(`stop ${item.process.pm_id}`);
+    await execPM2Command(['stop', item.process.pm_id]);
     vscode.window.showInformationMessage(`Stopped ${item.process.name}`);
     await refreshAllProviders();
   } catch (error) {
